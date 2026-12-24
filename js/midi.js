@@ -223,7 +223,7 @@ export function autoSync(audio, midi, trackIndex) {
     for (let off = -0.25; off <= 0.25; off += 0.005) {
       let s = 0, c = 0;
       for (const t of base) { const i = Math.round((t + off) * fr); if (i > 0 && i < F - 1) { s += Math.max(flux[i], flux[i + 1], flux[i - 1]); c++; } }
-      s = s / Math.max(c, 1) * (1 - Math.abs(off) * 0.3);
+      s = s / Math.max(c, 1) * (1 - Math.abs(off) * 0.05);
       if (s > best.s) best = { s, bpm, offset: off };
     }
   }

@@ -1,5 +1,18 @@
 [
   {
+    "id": "corazon-roto",
+    "carpeta": "corazon-roto",
+    "titulo": "Corazón Roto",
+    "artista": "Cividade Hill",
+    "bpm": 132,
+    "offset": 0.185,
+    "audio": "songs/corazon-roto/audio.mp3",
+    "midi": "songs/corazon-roto/notas.mid",
+    "imagenes": [
+      "songs/corazon-roto/portada.jpg"
+    ]
+  },
+  {
     "id": "fillo-da-mina-nai",
     "carpeta": "fillo-da-mina-nai",
     "titulo": "Fillo da Miña Nai",
