@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Repertorio de Guitar Hill.
+
+Lee la carpeta songs/ (cada subcarpeta es un tema) y genera songs/songs.json, la lista que usa el juego.
+
+    python3 repertorio.py            actualiza la lista
+    python3 repertorio.py --jugar    abre el juego en http://localhost:8080 y actualiza la lista en cada recarga
+"""
+import base64
+import json
+import os
+import re
+import sys
+import unicodedata
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote
+
+RAIZ = Path(__file__).resolve().parent
+CANCIONES = RAIZ / 'songs'
+IMAGENES = {'.jpg', '.jpeg', '.png', '.webp'}
+CAMPOS = {'titulo': str, 'artista': str, 'bpm': (int, float), 'offset': (int, float), 'orden': (int, float)}
+
+
+def natural(ruta):
+    """Ordena 2.jpg antes que 10.jpg."""
+    return [(0, int(t), '') if t.isdigit() else (1, 0, t) for t in re.split(r'(\d+)', ruta.name.lower()) if t]
+
+
+def identificador(nombre):
+    plano = unicodedata.normalize('NFKD', nombre).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', '-', plano).strip('-') or 'tema'
+
+
+def direccion(ruta):
+    return quote(ruta.relative_to(RAIZ).as_posix())
+
+
+def leer_tema(carpeta):
+    archivos = sorted((a for a in carpeta.iterdir() if a.is_file() and not a.name.startswith('.')), key=natural)
+    mp3 = [a for a in archivos if a.suffix.lower() == '.mp3']
+    midi = [a for a in archivos if a.suffix.lower() in ('.mid', '.midi')]
+    if not mp3 or not midi:
+        raise ValueError('falta ' + ' y '.join(n for n, l in (('el MP3', mp3), ('el MIDI', midi)) if not l))
+    avisos = []
+    if len(mp3) > 1:
+        avisos.append(f'hay varios MP3; uso {mp3[0].name}')
+    if len(midi) > 1:
+        avisos.append(f'hay varios MIDI; uso {midi[0].name}')
+    raras = [a.name for a in archivos if a.suffix.lower() in ('.heic', '.heif', '.tif', '.tiff', '.avif', '.gif')]
+    if raras:
+        avisos.append('imágenes no compatibles (usa JPG, PNG o WebP): ' + ', '.join(raras))
+
+    datos, ficha = {}, carpeta / 'cancion.json'
+    if ficha.exists():
+        try:
+            datos = json.loads(ficha.read_text(encoding='utf-8-sig'))
+        except json.JSONDecodeError as e:
+            raise ValueError(f'cancion.json tiene un error en la línea {e.lineno}') from None
+        if not isinstance(datos, dict):
+            raise ValueError('cancion.json debe ser un objeto { ... }')
+        for campo, tipo in CAMPOS.items():
+            if campo in datos and (isinstance(datos[campo], bool) or not isinstance(datos[campo], tipo)):
+                raise ValueError(f'"{campo}" no es válido en cancion.json')
+
+    # Copia en base64 para alojamientos que no sirven archivos .mid
+    copia, texto = midi[0].with_name(midi[0].name + '.json'), json.dumps([base64.b64encode(midi[0].read_bytes()).decode()])
+    if not copia.exists() or copia.read_text() != texto:
+        copia.write_text(texto)
+
+    tema = {'id': identificador(carpeta.name), 'carpeta': carpeta.name}
+    tema.update({c: datos[c] for c in CAMPOS if c in datos})
+    tema.update(audio=direccion(mp3[0]), midi=direccion(midi[0]), imagenes=[direccion(a) for a in archivos if a.suffix.lower() in IMAGENES])
+    return tema, avisos
+
+
+def aviso(texto):
+    print(('::warning::' if os.environ.get('GITHUB_ACTIONS') else '') + texto)
+
+
+def actualizar(silencio=False):
+    temas, usados = [], set()
+    for carpeta in sorted((c for c in CANCIONES.iterdir() if c.is_dir() and c.name[0] not in '._'), key=natural):
+        try:
+            tema, avisos = leer_tema(carpeta)
+            if tema['id'] in usados:
+                raise ValueError('otra carpeta tiene un nombre equivalente')
+        except ValueError as e:
+            if not silencio:
+                aviso(f'✗ {carpeta.name}: {e}. No aparecerá en el juego.')
+            continue
+        usados.add(tema['id'])
+        temas.append(tema)
+        if not silencio:
+            n = len(tema['imagenes'])
+            print(f'✓ {carpeta.name}: ' + (f'{n} {"imágenes" if n != 1 else "imagen"}' if n else 'sin imágenes (carátula del MP3 o logo)'))
+            for a in avisos:
+                aviso(f'  {carpeta.name}: {a}')
+    temas.sort(key=lambda t: t.get('orden', float('inf')))
+    (CANCIONES / 'songs.json').write_text(json.dumps(temas, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    if not silencio:
+        print(f'{len(temas)} tema{"s" if len(temas) != 1 else ""} en el repertorio.')
+    return len(temas)
+
+
+class Servidor(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.split('?')[0].endswith('/songs/songs.json'):
+            actualizar(silencio=True)
+        super().do_GET()
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-cache')
+        super().end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+if __name__ == '__main__':
+    if not actualizar() and '--jugar' not in sys.argv:
+        sys.exit('No hay ningún tema completo en songs/.')
+    if '--jugar' in sys.argv:
+        puerto = next((int(a) for a in sys.argv[1:] if a.isdigit()), 8080)
+        print(f'Juego en http://localhost:{puerto} (Ctrl+C para cerrar)')
+        try:
+            ThreadingHTTPServer(('127.0.0.1', puerto), partial(Servidor, directory=str(RAIZ))).serve_forever()
+        except KeyboardInterrupt:
+            pass

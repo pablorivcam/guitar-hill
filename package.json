@@ -1,0 +1,1 @@
+{"name":"guitar-hill","private":true,"type":"module","scripts":{"start":"python3 repertorio.py --jugar"}}

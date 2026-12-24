@@ -1,0 +1,36 @@
+name: Publicar Guitar Hill
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.web.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Leer la carpeta songs/
+        run: python3 repertorio.py
+      - name: Reunir los archivos del juego
+        run: |
+          mkdir _site
+          cp -r index.html css js assets vendor songs _site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: web
+        uses: actions/deploy-pages@v5

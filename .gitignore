@@ -1,0 +1,10 @@
+# Generados por repertorio.py
+songs/songs.json
+songs/**/*.mid.json
+songs/**/*.midi.json
+
+_site/
+__pycache__/
+*.zip
+.DS_Store
+Thumbs.db
