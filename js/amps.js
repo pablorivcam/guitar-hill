@@ -113,7 +113,7 @@ export class Amps {
     const P = a => [cx + Math.sin(a) * r, cy - Math.cos(a) * r];
     [['#c4120c', -A, -A / 3], ['#d99a00', -A / 3, A / 3], ['#128a30', A / 3, A]].forEach(([col, a, b]) => { g.strokeStyle = col; g.lineWidth = h * .11; g.beginPath(); g.arc(cx, cy, r, a - Math.PI / 2 + .012, b - Math.PI / 2 - .012); g.stroke(); });
     g.strokeStyle = '#1a0f0a'; for (let i = 0; i <= 20; i++) { const a = -A + i * A / 10, [x, y] = P(a), l = i % 5 ? .1 : .17; g.lineWidth = i % 5 ? 2 : 4; g.beginPath(); g.moveTo(x + Math.sin(a) * h * .06, y - Math.cos(a) * h * .06); g.lineTo(x + Math.sin(a) * h * (.06 + l * .6), y - Math.cos(a) * h * (.06 + l * .6)); g.stroke(); }
-    g.fillStyle = '#1a0f0a'; g.textAlign = 'center'; g.font = `italic 800 ${h * .17}px Barlow,sans-serif`; g.fillText('ROCK', cx, h * .62); t.needsUpdate = true;
+    g.fillStyle = '#1a0f0a'; g.textAlign = 'center'; g.font = `italic 800 ${h * .17}px Barlow,sans-serif`; g.fillText('Surtidito', cx, h * .62); t.needsUpdate = true;
   }
   set(k, v, f) { if (this.last[k] !== v) { this.last[k] = v; f(v); } }
   led(s, text, n, color) { // texto LED alineado a la derecha

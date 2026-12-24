@@ -12,9 +12,9 @@ const STAR = 'M10 0l3 6.500 7 .9-5.200 4.900 1.400 7.100L10 16l-6.200 3.400 1.40
 const stars = n => { const w = h('span', { className: 'stars', role: 'img', 'aria-label': `${n} de 5 estrellas` }); w.innerHTML = Array.from({ length: 5 }, (_, i) => `<svg viewBox="0 0 20 20" class="${i < n ? 'f' : ''}"><path d="${STAR}"/></svg>`).join(''); return w; };
 
 /* ---------- Ajustes ---------- */
-const defaults = { music: 90, fx: 60, speed: 5, latency: 0, mode: 'pua', noFail: false, lefty: false, quality: 'auto', bg: 'auto', diff: 'medio', keys: { f0: 'KeyA', f1: 'KeyS', f2: 'KeyD', f3: 'KeyF', f4: 'KeyG', pick: 'ArrowDown', sp: 'Space', wham: 'ArrowRight' } };
+const defaults = { v: 2, music: 90, fx: 60, speed: 5, latency: 0, mode: 'directo', noFail: false, lefty: false, quality: 'auto', bg: 'auto', diff: 'medio', keys: { f0: 'KeyA', f1: 'KeyS', f2: 'KeyD', f3: 'KeyF', f4: 'KeyG', pick: 'ArrowDown', sp: 'Space', wham: 'ArrowRight' } };
 let cfg = structuredClone(defaults);
-try { const c = JSON.parse(localStorage.getItem('gh-config')); if (c) cfg = { ...cfg, ...c, keys: { ...cfg.keys, ...c.keys } }; } catch {}
+try { const c = JSON.parse(localStorage.getItem('gh-config')); if (c && c.v !== 2) { delete c.mode; c.v = 2; } /* la púa pasó a estar desactivada de serie */ if (c) cfg = { ...cfg, ...c, keys: { ...cfg.keys, ...c.keys } }; } catch {}
 const store = () => { try { localStorage.setItem('gh-config', JSON.stringify(cfg)); } catch {} };
 const apply = () => { audio.volumes(cfg.music / 100, cfg.fx / 100); stage.speed = 7 + cfg.speed * 1.9; stage.flip = cfg.lefty ? -1 : 1; if (stage.quality !== cfg.quality) stage.setQuality(cfg.quality); };
 const names = { Space: 'Espacio', ArrowDown: '↓', ArrowUp: '↑', ArrowLeft: '←', ArrowRight: '→', Enter: 'Intro', ShiftLeft: 'Mayús izq.', ShiftRight: 'Mayús der.', Comma: ',', Period: '.', Semicolon: 'Ñ' };
@@ -108,7 +108,7 @@ function renderDetail() {
     h('table', {}, h('caption', {}, consent() === 'si' ? 'Tus récords' : 'Récords de esta sesión'), h('tbody', {}, ok.map(d => { const r = record(s.id, d.id); return h('tr', { className: d.id === cfg.diff ? 'sel' : '' }, h('th', { scope: 'row' }, d.nombre), h('td', {}, r ? stars(r.stars) : ''), h('td', {}, r ? `${r.pct} %` : ''), h('td', {}, r ? num(r.score) : 'Sin tocar')); }))),
     touch ? h('p', { className: 'keys' }, 'Toca cada traste cuando la nota cruce la línea y mantén el dedo en las notas largas. Con varias notas a la vez, usa varios dedos. En vertical los trastes quedan más juntos; en horizontal hay más sitio para los pulgares.') : h('div', { className: 'keys' },
       h('span', {}, [0, 1, 2, 3, 4].map(i => kb(k['f' + i], COLORS[i])), ' trastes'), cfg.mode === 'pua' ? h('span', {}, kb(k.pick), kb('Enter'), ' púa') : null, h('span', {}, kb(k.sp), ' Bueu Power'),
-      h('span', { style: 'flex-basis:100%' }, cfg.mode === 'pua' ? 'Mantén los trastes de la nota y dale a la púa al cruzar la línea. ¿Prefieres tocar sin púa? Cámbialo en Opciones.' : 'Pulsa los trastes justo cuando la nota cruce la línea.')),
+      h('span', { style: 'flex-basis:100%' }, cfg.mode === 'pua' ? 'Mantén los trastes de la nota y dale a la púa al cruzar la línea. ¿Prefieres tocar sin púa? Cámbialo en Opciones.' : 'Pulsa los trastes justo cuando la nota cruce la línea y mantenlos en las notas largas. Si quieres tocar con púa, actívala en Opciones.')),
   ].filter(Boolean));
 }
 
@@ -266,7 +266,7 @@ function renderOptions() {
   const seg = (t, k, opts, sub) => h('div', { className: 'opt' }, h('span', {}, t, sub ? h('small', {}, sub) : null), h('div', { className: 'seg', role: 'group', 'aria-label': t }, opts.map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(cfg[k] === v), onclick: e => { set(k, v); audio.move(); for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); } }, n))));
   const bind = (k, n, c) => h('button', { className: 'bind' + (binding === k ? ' wait' : ''), 'data-bind': k, 'aria-label': n, ...(c ? { style: `--k:${c}` } : {}), onclick: e => { e.preventDefault(); binding = k; e.currentTarget.classList.add('wait'); e.currentTarget.textContent = 'Pulsa'; } }, (c ? '' : n + ': ') + keyName(cfg.keys[k]));
   $('#opts').replaceChildren(
-    seg('Forma de tocar', 'mode', [['pua', 'Traste y púa'], ['directo', 'Solo trastes']], 'Con púa, como con la guitarra; sin ella, como con el mando.'),
+    seg('Forma de tocar', 'mode', [['directo', 'Solo trastes'], ['pua', 'Traste y púa']], 'Sin púa, como con el mando; con ella, como con la guitarra.'),
     range('Velocidad de las notas', 'speed', 1, 10, 1, v => v),
     range('Música', 'music', 0, 100, 5, v => v + ' %'), range('Efectos', 'fx', 0, 100, 5, v => v + ' %'),
     h('div', { className: 'opt' }, h('span', {}, 'Retardo de audio', h('small', {}, 'Ajústalo si usas Bluetooth o televisor.')), h('div', {}, h('input', { type: 'range', id: 'o-latency', 'aria-label': 'Retardo de audio', min: -100, max: 400, step: 5, value: cfg.latency, oninput: e => { set('latency', +e.target.value); $('#latOut').textContent = cfg.latency + ' ms'; } }), h('output', { id: 'latOut' }, cfg.latency + ' ms'), h('button', { className: 'act', onclick: startCal }, 'Calibrar'))),
