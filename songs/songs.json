@@ -36,9 +36,9 @@
     "audio": "songs/os-meus-amigos/audio.mp3",
     "midi": "songs/os-meus-amigos/notas.mid",
     "imagenes": [
-      "songs/os-meus-amigos/portada.jpg",
-      "songs/os-meus-amigos/2.jpg",
-      "songs/os-meus-amigos/3.png"
+      "songs/os-meus-amigos/portada.png",
+      "songs/os-meus-amigos/1.jpg",
+      "songs/os-meus-amigos/2.jpg"
     ]
   }
 ]
