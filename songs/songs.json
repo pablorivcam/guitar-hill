@@ -25,5 +25,20 @@
     "imagenes": [
       "songs/corazon-roto/portada.jpg"
     ]
+  },
+  {
+    "id": "os-meus-amigos",
+    "carpeta": "os-meus-amigos",
+    "titulo": "Os Meus Amigos",
+    "artista": "Cividade Hill",
+    "bpm": 100,
+    "offset": 0.035,
+    "audio": "songs/os-meus-amigos/audio.mp3",
+    "midi": "songs/os-meus-amigos/notas.mid",
+    "imagenes": [
+      "songs/os-meus-amigos/portada.jpg",
+      "songs/os-meus-amigos/2.jpg",
+      "songs/os-meus-amigos/3.png"
+    ]
   }
 ]

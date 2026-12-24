@@ -84,6 +84,10 @@ def leer_tema(carpeta):
         avisos.append(f'hay varios MP3; uso {mp3[0].name}')
     if len(midi) > 1:
         avisos.append(f'hay varios MIDI; uso {midi[0].name}')
+    with mp3[0].open('rb') as f:
+        inicio = f.read(12)
+    if inicio[4:8] == b'ftyp' or inicio[:4] in (b'OggS', b'RIFF', b'fLaC', b'\x1aE\xdf\xa3'):
+        avisos.append(f'{mp3[0].name} no es un MP3 de verdad y puede no sonar en algunos navegadores; vuelve a exportarlo como MP3')
     raras = [a.name for a in archivos if a.suffix.lower() in ('.heic', '.heif', '.tif', '.tiff', '.avif', '.gif')]
     if raras:
         avisos.append('imágenes no compatibles (usa JPG, PNG o WebP): ' + ', '.join(raras))
