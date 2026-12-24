@@ -4,9 +4,9 @@ import { audio } from './audio.js';
 
 export const songs = [];
 
-// Carátulas e imágenes incrustadas en la etiqueta ID3v2 del MP3.
+// Título y artista de la etiqueta ID3v2 del MP3 (su carátula se ignora: las imágenes salen de la carpeta del tema).
 export function readId3(buf) {
-  const b = new Uint8Array(buf), out = { images: [] };
+  const b = new Uint8Array(buf), out = {};
   if (b[0] !== 0x49 || b[1] !== 0x44 || b[2] !== 0x33) return out;
   const v = b[3], sync = i => b[i] << 21 | b[i + 1] << 14 | b[i + 2] << 7 | b[i + 3], u32 = i => (b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]) >>> 0;
   const end = Math.min(10 + sync(6), b.length); let p = 10;
@@ -23,36 +23,25 @@ export function readId3(buf) {
     if (size < 2) continue;
     if (id === 'TIT2' || id === 'TT2') out.titulo = text(s, e);
     if (id === 'TPE1' || id === 'TP1') out.artista = text(s, e);
-    if (id === 'APIC' || id === 'PIC') {
-      const enc = b[s]; let q = s + 1, mime = '';
-      if (old) q += 3; else { while (q < e && b[q]) mime += String.fromCharCode(b[q++]); q++; }
-      q++;
-      if (enc === 1 || enc === 2) { while (q < e && (b[q] || b[q + 1])) q += 2; q += 2; } else { while (q < e && b[q]) q++; q++; }
-      const png = b[q] === 0x89;
-      if (q < e) out.images.push(new Blob([b.slice(q, e)], { type: png ? 'image/png' : /^image\/\w/.test(mime) ? mime : 'image/jpeg' }));
-    }
   }
   return out;
 }
 
 // Carga una imagen y recorta los márgenes transparentes.
 async function loadImage(src) {
-  const url = src instanceof Blob ? URL.createObjectURL(src) : src;
-  try {
-    const im = new Image(); im.src = url; await im.decode();
-    const k = Math.min(1, 2048 / Math.max(im.naturalWidth, im.naturalHeight));
-    const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h);
-    const d = g.getImageData(0, 0, w, h).data, full = (x, y) => d[(y * w + x) * 4 + 3] > 200;
-    const row = y => { let n = 0; for (let x = 0; x < w; x += 4) n += full(x, y); return n > w / 8; };
-    const col = x => { let n = 0; for (let y = 0; y < h; y += 4) n += full(x, y); return n > h / 16; };
-    let t = 0, bt = h - 1, l = 0, r = w - 1;
-    while (t < bt && !row(t)) t++; while (bt > t && !row(bt)) bt--; while (l < r && !col(l)) l++; while (r > l && !col(r)) r--;
-    if (t === 0 && l === 0 && bt === h - 1 && r === w - 1 || bt - t < 32 || r - l < 32) return c;
-    const o = document.createElement('canvas'); o.width = r - l - 1; o.height = bt - t - 1;
-    o.getContext('2d').drawImage(c, -l - 1, -t - 1); return o;
-  } finally { if (src instanceof Blob) URL.revokeObjectURL(url); }
+  const im = new Image(); im.src = src; await im.decode();
+  const k = Math.min(1, 2048 / Math.max(im.naturalWidth, im.naturalHeight));
+  const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, full = (x, y) => d[(y * w + x) * 4 + 3] > 200;
+  const row = y => { let n = 0; for (let x = 0; x < w; x += 4) n += full(x, y); return n > w / 8; };
+  const col = x => { let n = 0; for (let y = 0; y < h; y += 4) n += full(x, y); return n > h / 16; };
+  let t = 0, bt = h - 1, l = 0, r = w - 1;
+  while (t < bt && !row(t)) t++; while (bt > t && !row(bt)) bt--; while (l < r && !col(l)) l++; while (r > l && !col(r)) r--;
+  if (t === 0 && l === 0 && bt === h - 1 && r === w - 1 || bt - t < 32 || r - l < 32) return c;
+  const o = document.createElement('canvas'); o.width = r - l - 1; o.height = bt - t - 1;
+  o.getContext('2d').drawImage(c, -l - 1, -t - 1); return o;
 }
 
 function analyse(song) {
@@ -70,12 +59,12 @@ async function get(url) {
 // Algunos alojamientos no sirven archivos .mid: se admite una copia en base64 junto al original (notas.mid.json).
 const getMidi = url => get(url).catch(async () => Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(await get(url + '.json')))[0]), c => c.charCodeAt(0)).buffer);
 
-async function prepare(song, mp3, midi, extra = []) {
+async function prepare(song, mp3, midi, imagenes = []) {
   song.midiData = parseMidi(midi);
   const tag = readId3(mp3);
   song.titulo ||= tag.titulo || (song.carpeta || 'Sin título').replace(/[-_]+/g, ' ').replace(/^./, c => c.toUpperCase()); song.artista ||= tag.artista || 'Cividade Hill';
   song.mp3 = mp3;
-  song.images = (await Promise.allSettled([...extra, ...(extra.length ? [] : tag.images)].map(loadImage))).filter(r => r.value).map(r => r.value);
+  song.images = (await Promise.allSettled(imagenes.map(loadImage))).filter(r => r.value).map(r => r.value);
   analyse(song);
   return song;
 }

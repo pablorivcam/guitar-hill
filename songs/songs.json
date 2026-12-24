@@ -8,6 +8,9 @@
     "offset": 0.037,
     "audio": "songs/fillo-da-mina-nai/audio.mp3",
     "midi": "songs/fillo-da-mina-nai/notas.mid",
-    "imagenes": []
+    "imagenes": [
+      "songs/fillo-da-mina-nai/portada.jpg",
+      "songs/fillo-da-mina-nai/P1031274.00_05_31_23.Imagen%20fija043-2.jpg"
+    ]
   }
 ]

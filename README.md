@@ -28,10 +28,11 @@ songs/
     audio.mp3         obligatorio
     notas.mid         obligatorio
     cancion.json      opcional
-    1.jpg  2.jpg ...  opcional: fondo en carrusel, por orden de nombre
+    portada.png       opcional: portada, y primera del carrusel
+    1.jpg  2.jpg ...  opcional: resto del carrusel, por orden de nombre
 ```
 
-Los archivos pueden llamarse como quieras; se reconocen por su extensión. Las imágenes pueden ser JPG, PNG o WebP. Si no hay ninguna, se usa la carátula del MP3 y, si tampoco la tiene, el logo.
+Los archivos pueden llamarse como quieras; se reconocen por su extensión. Las imágenes pueden ser JPG, PNG o WebP. La que se llame `portada` (`portada.png`, `.jpg` o `.webp`) es la portada del tema en el repertorio y la primera del carrusel; el resto sigue por orden de nombre. Sin `portada`, se usa la primera imagen; sin imágenes, el logo. La carátula del MP3 se ignora.
 
 En GitHub la lista se actualiza sola. En tu ordenador, tras cambiar algo:
 
@@ -77,7 +78,7 @@ Antes del inicio se pide permiso para usar cookies. Si se acepta, cada canción 
 | `js/stage.js` | Escenario 3D (three.js) |
 | `js/amps.js` | Marcador 3D: amplificadores con LED, vúmetro y válvulas |
 | `js/audio.js` | Reproducción, reloj y efectos |
-| `js/library.js` | Repertorio, carátulas de los MP3 y récords |
+| `js/library.js` | Repertorio, imágenes y récords |
 | `js/main.js` | Pantallas, teclado, mando y táctil |
 
 Tipografías: Protest Revolution y Barlow Condensed (OFL). three.js (MIT).

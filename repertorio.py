@@ -52,6 +52,16 @@ def leer_tema(carpeta):
     if raras:
         avisos.append('imágenes no compatibles (usa JPG, PNG o WebP): ' + ', '.join(raras))
 
+    # La portada va primero: es la miniatura del repertorio y abre el carrusel
+    imagenes = [a for a in archivos if a.suffix.lower() in IMAGENES]
+    portadas = [a for a in imagenes if a.stem.lower() == 'portada']
+    if len(portadas) > 1:
+        portadas.sort(key=lambda a: a.suffix.lower() != '.png')
+        avisos.append(f'hay varias portadas; uso {portadas[0].name}')
+    if imagenes and not portadas:
+        avisos.append(f'no hay portada.png; uso {imagenes[0].name} como portada')
+    imagenes = portadas + [a for a in imagenes if a not in portadas]
+
     datos, ficha = {}, carpeta / 'cancion.json'
     if ficha.exists():
         try:
@@ -71,7 +81,7 @@ def leer_tema(carpeta):
 
     tema = {'id': identificador(carpeta.name), 'carpeta': carpeta.name}
     tema.update({c: datos[c] for c in CAMPOS if c in datos})
-    tema.update(audio=direccion(mp3[0]), midi=direccion(midi[0]), imagenes=[direccion(a) for a in archivos if a.suffix.lower() in IMAGENES])
+    tema.update(audio=direccion(mp3[0]), midi=direccion(midi[0]), imagenes=[direccion(a) for a in imagenes])
     return tema, avisos
 
 
@@ -94,7 +104,7 @@ def actualizar(silencio=False):
         temas.append(tema)
         if not silencio:
             n = len(tema['imagenes'])
-            print(f'✓ {carpeta.name}: ' + (f'{n} {"imágenes" if n != 1 else "imagen"}' if n else 'sin imágenes (carátula del MP3 o logo)'))
+            print(f'✓ {carpeta.name}: ' + (f'{n} {"imágenes" if n != 1 else "imagen"}' if n else 'sin imágenes (se usa el logo)'))
             for a in avisos:
                 aviso(f'  {carpeta.name}: {a}')
     temas.sort(key=lambda t: t.get('orden', float('inf')))
