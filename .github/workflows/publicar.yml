@@ -22,6 +22,9 @@ jobs:
       url: ${{ steps.web.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # el historial da la fecha de cada tema
+          filter: blob:none
       - name: Leer la carpeta songs/
         run: python3 repertorio.py
       - name: Reunir los archivos del juego

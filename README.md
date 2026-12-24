@@ -50,14 +50,15 @@ Todos los campos son opcionales:
 {
   "titulo": "Mi canción",
   "artista": "Cividade Hill",
-  "orden": 1,
+  "fecha": "2024-05-31",
   "bpm": 140,
   "offset": 0.037
 }
 ```
 
 - `titulo` y `artista`: si faltan, se leen del MP3 y, si no, se usan el nombre de la carpeta y Cividade Hill.
-- `orden`: posición en el repertorio. Los temas sin `orden` van después, alfabéticamente.
+- `fecha`: por ejemplo `"2024-05-31"`. El repertorio va de la canción más antigua a la más reciente; sin `fecha`, cuenta el día en que se añadió al repositorio.
+- `orden`: posición fija en el repertorio (1, 2, 3…). Los temas con `orden` van delante de los demás.
 - `bpm` y `offset`: tempo real y segundos hasta el primer compás. Si faltan los dos, el juego los calcula comparando el MIDI con el audio.
 
 Se toca la pista de guitarra del MIDI (o la que tenga más notas). Si se llama `PART GUITAR`, se leen sus notas como un chart de Guitar Hero ya hecho.

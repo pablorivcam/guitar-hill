@@ -10,8 +10,10 @@ import base64
 import json
 import os
 import re
+import subprocess
 import sys
 import unicodedata
+from datetime import date, datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,7 +22,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent
 CANCIONES = RAIZ / 'songs'
 IMAGENES = {'.jpg', '.jpeg', '.png', '.webp'}
-CAMPOS = {'titulo': str, 'artista': str, 'bpm': (int, float), 'offset': (int, float), 'orden': (int, float)}
+CAMPOS = {'titulo': str, 'artista': str, 'bpm': (int, float), 'offset': (int, float), 'orden': (int, float), 'fecha': str}
 
 
 def natural(ruta):
@@ -60,6 +62,17 @@ def etiqueta(mp3):
     return res
 
 
+def antiguedad(carpeta, fecha=None):
+    """Momento por el que se ordena el tema: su "fecha" o, si no la tiene, cuándo entró en el repositorio."""
+    if fecha:
+        return datetime.combine(date.fromisoformat(fecha), datetime.min.time()).timestamp()
+    try:
+        r = subprocess.run(['git', 'log', '--diff-filter=A', '--no-renames', '--format=%at', '--', str(carpeta)], cwd=RAIZ, capture_output=True, text=True)
+        return min(map(int, r.stdout.split()), default=float('inf'))
+    except OSError:
+        return float('inf')  # sin git: detrás de los que tienen fecha
+
+
 def leer_tema(carpeta):
     archivos = sorted((a for a in carpeta.iterdir() if a.is_file() and not a.name.startswith('.')), key=natural)
     mp3 = [a for a in archivos if a.suffix.lower() == '.mp3']
@@ -96,6 +109,10 @@ def leer_tema(carpeta):
         for campo, tipo in CAMPOS.items():
             if campo in datos and (isinstance(datos[campo], bool) or not isinstance(datos[campo], tipo)):
                 raise ValueError(f'"{campo}" no es válido en cancion.json')
+        try:
+            date.fromisoformat(datos.get('fecha', '2000-01-01'))
+        except ValueError:
+            raise ValueError('"fecha" debe ser como "2024-05-31" en cancion.json') from None
 
     # Copia en base64 para alojamientos que no sirven archivos .mid
     copia, texto = midi[0].with_name(midi[0].name + '.json'), json.dumps([base64.b64encode(midi[0].read_bytes()).decode()])
@@ -131,7 +148,8 @@ def actualizar(silencio=False):
             print(f'✓ {carpeta.name}: ' + (f'{n} {"imágenes" if n != 1 else "imagen"}' if n else 'sin imágenes (se usa el logo)'))
             for a in avisos:
                 aviso(f'  {carpeta.name}: {a}')
-    temas.sort(key=lambda t: t.get('orden', float('inf')))
+    # De más antiguo a más reciente; "orden" manda si se indica
+    temas.sort(key=lambda t: (t.get('orden', float('inf')), antiguedad(CANCIONES / t['carpeta'], t.get('fecha'))))
     (CANCIONES / 'songs.json').write_text(json.dumps(temas, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     if not silencio:
         print(f'{len(temas)} tema{"s" if len(temas) != 1 else ""} en el repertorio.')

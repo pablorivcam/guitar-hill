@@ -1,18 +1,5 @@
 [
   {
-    "id": "corazon-roto",
-    "carpeta": "corazon-roto",
-    "titulo": "Corazón Roto",
-    "artista": "Cividade Hill",
-    "bpm": 132,
-    "offset": 0.185,
-    "audio": "songs/corazon-roto/audio.mp3",
-    "midi": "songs/corazon-roto/notas.mid",
-    "imagenes": [
-      "songs/corazon-roto/portada.jpg"
-    ]
-  },
-  {
     "id": "fillo-da-mina-nai",
     "carpeta": "fillo-da-mina-nai",
     "titulo": "Fillo da Miña Nai",
@@ -24,6 +11,19 @@
     "imagenes": [
       "songs/fillo-da-mina-nai/portada.jpg",
       "songs/fillo-da-mina-nai/P1031274.00_05_31_23.Imagen%20fija043-2.jpg"
+    ]
+  },
+  {
+    "id": "corazon-roto",
+    "carpeta": "corazon-roto",
+    "titulo": "Corazón Roto",
+    "artista": "Cividade Hill",
+    "bpm": 132,
+    "offset": 0.185,
+    "audio": "songs/corazon-roto/audio.mp3",
+    "midi": "songs/corazon-roto/notas.mid",
+    "imagenes": [
+      "songs/corazon-roto/portada.jpg"
     ]
   }
 ]
