@@ -4,29 +4,6 @@ import { audio } from './audio.js';
 
 export const songs = [];
 
-// Título y artista de la etiqueta ID3v2 del MP3 (su carátula se ignora: las imágenes salen de la carpeta del tema).
-export function readId3(buf) {
-  const b = new Uint8Array(buf), out = {};
-  if (b[0] !== 0x49 || b[1] !== 0x44 || b[2] !== 0x33) return out;
-  const v = b[3], sync = i => b[i] << 21 | b[i + 1] << 14 | b[i + 2] << 7 | b[i + 3], u32 = i => (b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]) >>> 0;
-  const end = Math.min(10 + sync(6), b.length); let p = 10;
-  if (b[5] & 0x40) p += v === 4 ? sync(10) : u32(10) + 4;
-  const text = (i, e) => {
-    const enc = b[i], s = b.subarray(i + 1, e);
-    return new TextDecoder(enc === 1 ? 'utf-16' : enc === 2 ? 'utf-16be' : enc === 3 ? 'utf-8' : 'latin1').decode(s).replace(/\0+$/, '').trim();
-  };
-  while (p + 10 < end) {
-    const old = v === 2, id = String.fromCharCode(...b.subarray(p, p + (old ? 3 : 4)));
-    if (!/^[A-Z0-9]+$/.test(id)) break;
-    const size = old ? b[p + 3] << 16 | b[p + 4] << 8 | b[p + 5] : v === 4 ? sync(p + 4) : u32(p + 4);
-    const s = p + (old ? 6 : 10), e = Math.min(s + size, end); p = s + size;
-    if (size < 2) continue;
-    if (id === 'TIT2' || id === 'TT2') out.titulo = text(s, e);
-    if (id === 'TPE1' || id === 'TP1') out.artista = text(s, e);
-  }
-  return out;
-}
-
 // Carga una imagen y recorta los márgenes transparentes.
 async function loadImage(src) {
   const im = new Image(); im.src = src; await im.decode();
@@ -59,17 +36,43 @@ async function get(url) {
 // Algunos alojamientos no sirven archivos .mid: se admite una copia en base64 junto al original (notas.mid.json).
 const getMidi = url => get(url).catch(async () => Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(await get(url + '.json')))[0]), c => c.charCodeAt(0)).buffer);
 
-async function prepare(song, mp3, midi, imagenes = []) {
-  song.midiData = parseMidi(midi);
-  const tag = readId3(mp3);
-  song.titulo ||= tag.titulo || (song.carpeta || 'Sin título').replace(/[-_]+/g, ' ').replace(/^./, c => c.toUpperCase()); song.artista ||= tag.artista || 'Cividade Hill';
-  song.mp3 = mp3;
-  song.images = (await Promise.allSettled(imagenes.map(loadImage))).filter(r => r.value).map(r => r.value);
+// Al arrancar solo se cargan el MIDI y la portada: el MP3 y las demás imágenes esperan a que se elija el tema.
+async function prepare(song) {
+  const [midi, cover] = await Promise.all([getMidi(song.midi), song.imagenes?.length ? loadImage(song.imagenes[0]).catch(() => null) : null]);
+  song.midiData = parseMidi(midi); song.images = cover ? [cover] : [];
+  song.titulo ||= (song.carpeta || 'Sin título').replace(/[-_]+/g, ' ').replace(/^./, c => c.toUpperCase()); song.artista ||= 'Cividade Hill';
   analyse(song);
   return song;
 }
 
+// Resto del carrusel. Devuelve true solo la vez que llegan imágenes nuevas.
+export function moreImages(song) {
+  return song.rest ||= Promise.allSettled((song.imagenes || []).slice(1).map(loadImage)).then(r => {
+    const ok = r.filter(x => x.value).map(x => x.value); song.images.push(...ok); return ok.length > 0;
+  });
+}
+
+async function download(song, signal) {
+  const r = await fetch(song.audio, { signal }); if (!r.ok) throw new Error(`No se pudo cargar ${song.audio} (${r.status})`);
+  const total = +r.headers.get('content-length') || 0; song.progress = 0;
+  if (!total || !r.body) return r.arrayBuffer();
+  const parts = [], rd = r.body.getReader(); let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; song.progress = Math.min(1, n / total); }
+  return new Blob(parts).arrayBuffer();
+}
+// Descarga el MP3 una sola vez y cancela la descarga de cualquier otro tema.
+async function fetchAudio(song) {
+  for (const s of songs) if (s !== song && s.loading) { s.abort.abort(); s.loading = null; }
+  if (song.mp3) return;
+  if (!song.loading) {
+    song.abort = new AbortController(); song.progress = 0;
+    const job = song.loading = download(song, song.abort.signal).then(b => { song.mp3 = b; }).finally(() => { if (song.loading === job) song.loading = null; });
+  }
+  try { await song.loading; } catch (e) { e.descarga = true; throw e; }
+}
+
 export async function decode(song) {
+  await fetchAudio(song);
   if (!song.buffer) {
     for (const s of songs) if (s !== song) s.buffer = null; // sólo se guarda descomprimida la canción activa
     song.decoding ||= audio.ctx.decodeAudioData(song.mp3.slice(0)).finally(() => song.decoding = null);
@@ -82,12 +85,9 @@ export async function decode(song) {
 }
 
 export async function loadLibrary() {
-  const errors = [];
-  const list = JSON.parse(new TextDecoder().decode(await get('songs/songs.json')));
-  for (const s of list) {
-    try { const [a, b] = await Promise.all([get(s.audio), getMidi(s.midi)]); songs.push(await prepare({ ...s, synced: s.bpm !== undefined || s.offset !== undefined }, a, b, s.imagenes || [])); }
-    catch (e) { console.error(e); errors.push(s.titulo || s.carpeta); }
-  }
+  const errors = [], list = JSON.parse(new TextDecoder().decode(await get('songs/songs.json')));
+  const all = await Promise.allSettled(list.map(s => prepare({ ...s, synced: s.bpm !== undefined || s.offset !== undefined })));
+  all.forEach((r, i) => { if (r.value) songs.push(r.value); else { console.error(r.reason); errors.push(list[i].titulo || list[i].carpeta); } });
   return errors;
 }
 

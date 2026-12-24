@@ -37,6 +37,29 @@ def direccion(ruta):
     return quote(ruta.relative_to(RAIZ).as_posix())
 
 
+def etiqueta(mp3):
+    """Título y artista de la etiqueta ID3v2, para que el juego no tenga que descargar el MP3."""
+    with mp3.open('rb') as f:
+        cab = f.read(10)
+        if len(cab) < 10 or cab[:3] != b'ID3' or cab[3] not in (3, 4):
+            return {}
+        siete = lambda b: b[0] << 21 | b[1] << 14 | b[2] << 7 | b[3]
+        datos = f.read(siete(cab[6:10]))
+    p, res = 0, {}
+    if cab[5] & 0x40 and len(datos) > 4:
+        p = siete(datos) if cab[3] == 4 else int.from_bytes(datos[:4], 'big') + 4
+    while p + 10 < len(datos) and datos[p:p + 4].isalnum():
+        n = siete(datos[p + 4:p + 8]) if cab[3] == 4 else int.from_bytes(datos[p + 4:p + 8], 'big')
+        campo, t = {b'TIT2': 'titulo', b'TPE1': 'artista'}.get(datos[p:p + 4]), datos[p + 10:p + 10 + n]
+        if campo and len(t) > 1:
+            cod = {0: 'latin-1', 1: 'utf-16', 2: 'utf-16-be'}.get(t[0], 'utf-8')
+            texto = t[1:].decode(cod, 'ignore').split('\0')[0].strip()
+            if texto:
+                res[campo] = texto
+        p += 10 + n
+    return res
+
+
 def leer_tema(carpeta):
     archivos = sorted((a for a in carpeta.iterdir() if a.is_file() and not a.name.startswith('.')), key=natural)
     mp3 = [a for a in archivos if a.suffix.lower() == '.mp3']
@@ -80,6 +103,7 @@ def leer_tema(carpeta):
         copia.write_text(texto)
 
     tema = {'id': identificador(carpeta.name), 'carpeta': carpeta.name}
+    tema.update(etiqueta(mp3[0]))
     tema.update({c: datos[c] for c in CAMPOS if c in datos})
     tema.update(audio=direccion(mp3[0]), midi=direccion(midi[0]), imagenes=[direccion(a) for a in imagenes])
     return tema, avisos

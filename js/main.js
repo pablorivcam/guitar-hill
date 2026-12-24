@@ -2,7 +2,7 @@ import { Stage, COLORS } from './stage.js';
 import { Engine } from './engine.js';
 import { audio } from './audio.js';
 import { DIFFS } from './midi.js';
-import { songs, loadLibrary, decode, record, bestRecord, submit, consent, setConsent } from './library.js';
+import { songs, loadLibrary, decode, moreImages, record, bestRecord, submit, consent, setConsent } from './library.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], body = document.body;
 const h = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const k in props) k in e && k !== 'style' ? e[k] = props[k] : e.setAttribute(k, props[k]); e.append(...kids.flat().filter(k => k != null)); return e; };
@@ -67,14 +67,18 @@ async function ambient(restart) {
     const b = await decode(s); if (id !== ticket || !AMBIENT.includes(screen)) return;
     const at = !restart && mode === 'menu' && demo?.song === s && demoT < s.end - 10 ? Math.max(0, demoT) : 0;
     audio.play(b, at, { fade: 1.2, vol: LOW }); previewing = true; sounding = s; if (mode === 'menu') startDemo(s, at);
-  } catch (e) { console.warn('Sin música de menú', e); }
+  } catch (e) { if (id === ticket) console.warn('Sin música de menú', e); }
 }
 async function preview(s, restart) {
   if (previewing && sounding === s && !restart) { ticket++; audio.level(1); follow(s); return; }
   stopPreview(); const id = ++ticket, at = s.end * .3; startDemo(s, at);
   if (!audio.ctx) return;
+  if (!s.mp3) { await new Promise(r => setTimeout(r, 250)); if (id !== ticket) return; } // al recorrer la lista deprisa no se descarga nada
   try { const b = await decode(s); if (id !== ticket || screen !== 'songs' || song !== s) return; audio.play(b, at, { fade: .8 }); previewing = true; sounding = s; startDemo(s, at); }
-  catch { $('#detail p.err')?.remove(); $('#detail').append(h('p', { className: 'err' }, 'El navegador no puede leer el audio de esta canción.')); }
+  catch (e) { if (id === ticket) audioError(e); }
+}
+function audioError(e) {
+  $('#detail p.err')?.remove(); $('#detail').append(h('p', { className: 'err' }, e.descarga ? 'No se ha podido descargar la canción. Comprueba la conexión y vuelve a intentarlo.' : 'El navegador no puede leer el audio de esta canción.'));
 }
 
 /* ---------- Repertorio ---------- */
@@ -95,6 +99,7 @@ function select(s) {
   song = s; $$('.song').forEach((e, i) => e.setAttribute('aria-current', String(songs[i] === s)));
   renderDetail();
   if (shown !== s) { stage.setImages(visuals(s)); shown = s; }
+  if (cfg.bg !== 'logo') { const first = !s.rest; moreImages(s).then(ok => { if (ok && first && shown === s && mode === 'menu') stage.setImages(visuals(s)); }); }
   preview(s);
 }
 function renderDetail() {
@@ -115,9 +120,14 @@ function renderDetail() {
 /* ---------- Partida ---------- */
 const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
 async function play() {
-  const s = song; audio.init(); audio.ok(); stopPreview(); ticket++; clearTimeout(timer);
+  const s = song; audio.init(); audio.ok(); stopPreview(); const id = ++ticket; clearTimeout(timer);
   const btn = $('#playBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Cargando…'; }
-  let buf; try { buf = await decode(s); } catch { renderDetail(); $('#detail').append(h('p', {}, 'El navegador no puede leer el audio de esta canción.')); return; }
+  const wait = setInterval(() => { if (btn && s.loading && s.progress) btn.textContent = `Cargando… ${Math.floor(s.progress * 100)} %`; }, 120);
+  let buf;
+  try { [buf] = await Promise.all([decode(s), cfg.bg === 'logo' ? null : moreImages(s)]); }
+  catch (e) { if (id === ticket) { renderDetail(); audioError(e); } return; }
+  finally { clearInterval(wait); if (btn) { btn.disabled = false; btn.textContent = 'Tocar'; } }
+  if (id !== ticket) return; // mientras se descargaba se ha elegido otro tema o se ha salido
   stage.clear(); stage.setImages(visuals(s)); shown = s; stage.view = 'play';
   eng = new Engine(s, s.charts[cfg.diff], { direct: cfg.mode === 'directo', noFail: cfg.noFail }, {
     hit: n => { n.lanes.forEach(l => stage.burst(l, eng.spOn, n.lanes.length > 1)); },
