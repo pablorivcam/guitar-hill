@@ -1,0 +1,13 @@
+[
+  {
+    "id": "fillo-da-mina-nai",
+    "carpeta": "fillo-da-mina-nai",
+    "titulo": "Fillo da Miña Nai",
+    "artista": "Cividade Hill",
+    "bpm": 140,
+    "offset": 0.037,
+    "audio": "songs/fillo-da-mina-nai/audio.mp3",
+    "midi": "songs/fillo-da-mina-nai/notas.mid",
+    "imagenes": []
+  }
+]

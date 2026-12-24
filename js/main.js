@@ -308,4 +308,4 @@ window.gh = { seek(t) { audio.play(song.buffer, t); for (const n of eng.notes) i
 document.fonts?.load('italic 800 40px Barlow').catch(() => {});
 apply(); requestAnimationFrame(frame);
 loadLibrary().then(err => { song = songs[0]; if (song) startDemo(song, 14); consent() ? go('title') : show('cookies'); if (err.length) console.warn('Canciones no cargadas:', err); })
-  .catch(e => { console.error(e); $('#loadMsg').textContent = 'No se ha podido cargar el repertorio. Abre el juego desde un servidor web, no con doble clic en el archivo.'; });
+  .catch(e => { console.error(e); $('#loadMsg').textContent = location.protocol === 'file:' ? 'Abre el juego desde un servidor web, no con doble clic en el archivo.' : 'No se ha podido cargar el repertorio. Recarga la página dentro de unos minutos.'; });

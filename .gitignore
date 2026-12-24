@@ -1,5 +1,4 @@
-# Generados por repertorio.py
-songs/songs.json
+# Generados por repertorio.py (songs.json sí se sube, como respaldo)
 songs/**/*.mid.json
 songs/**/*.midi.json
 
