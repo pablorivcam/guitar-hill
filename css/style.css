@@ -123,3 +123,12 @@ button,.screen h1,.screen h2,#hud,#touch,#gl{user-select:none;-webkit-user-selec
 #cookies .wm{width:min(56vw,52vh,440px);margin-bottom:14px}
 @media(orientation:portrait) and (max-width:820px){.wm{width:min(86vw,60vh)}#cookies .wm{width:64vw}}
 @media(max-height:480px){#cookies .wm{display:none}}
+
+/* La lista de canciones se desplaza por su cuenta para que «Tocar» quede siempre a la vista. */
+#songList{overflow-y:auto;overscroll-behavior:contain;align-content:start;scrollbar-width:thin;scrollbar-color:#f3eee855 transparent;margin-inline:-8px;padding:6px 8px}
+@media(max-width:820px) and (min-height:481px){#songList{max-height:max(150px,calc(100dvh - 392px))}}
+@media(min-width:821px),(max-height:480px){
+  #songs{overflow:hidden}#songs .cols{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  #songs .list{display:flex;flex-direction:column;min-height:0}#songList{min-height:0}
+  #detail{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#f3eee855 transparent;margin-inline:-14px;padding:6px 14px}
+}

@@ -97,6 +97,7 @@ function renderSongs() {
 function select(s) {
   if (!s) { $('#detail').replaceChildren(h('p', {}, 'Todavía no hay canciones en el repertorio.')); return; }
   song = s; $$('.song').forEach((e, i) => e.setAttribute('aria-current', String(songs[i] === s)));
+  $('.song[aria-current=true]')?.scrollIntoView({ block: 'nearest' });
   renderDetail();
   if (shown !== s) { stage.setImages(visuals(s)); shown = s; }
   if (cfg.bg !== 'logo') { const first = !s.rest; moreImages(s).then(ok => { if (ok && first && shown === s && mode === 'menu') stage.setImages(visuals(s)); }); }
