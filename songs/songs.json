@@ -55,5 +55,18 @@
       "songs/goodbye/1.webp",
       "songs/goodbye/2.webp"
     ]
+  },
+  {
+    "id": "revive-the-flame",
+    "carpeta": "revive-the-flame",
+    "titulo": "Revive The Flame",
+    "artista": "Cividade Hill",
+    "bpm": 160,
+    "offset": 0.055,
+    "audio": "songs/revive-the-flame/audio.mp3",
+    "midi": "songs/revive-the-flame/notas.mid",
+    "imagenes": [
+      "songs/revive-the-flame/portada.jpg"
+    ]
   }
 ]
