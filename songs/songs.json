@@ -68,5 +68,20 @@
     "imagenes": [
       "songs/revive-the-flame/portada.jpg"
     ]
+  },
+  {
+    "id": "the-abyss",
+    "carpeta": "the-abyss",
+    "titulo": "The Abyss",
+    "artista": "Cividade Hill",
+    "bpm": 152,
+    "offset": 0.055,
+    "audio": "songs/the-abyss/audio.mp3",
+    "midi": "songs/the-abyss/notas.mid",
+    "imagenes": [
+      "songs/the-abyss/portada.jpg",
+      "songs/the-abyss/1.webp",
+      "songs/the-abyss/2.webp"
+    ]
   }
 ]
