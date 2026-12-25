@@ -83,5 +83,18 @@
       "songs/the-abyss/1.webp",
       "songs/the-abyss/2.webp"
     ]
+  },
+  {
+    "id": "isolation",
+    "carpeta": "isolation",
+    "titulo": "Isolation",
+    "artista": "Cividade Hill",
+    "bpm": 140,
+    "offset": 0.055,
+    "audio": "songs/isolation/audio.mp3",
+    "midi": "songs/isolation/notas.mid",
+    "imagenes": [
+      "songs/isolation/portada.jpg"
+    ]
   }
 ]
