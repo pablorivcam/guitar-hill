@@ -7,6 +7,7 @@ Lee la carpeta songs/ (cada subcarpeta es un tema) y genera songs/songs.json, la
     python3 repertorio.py --jugar    abre el juego en http://localhost:8080 y actualiza la lista en cada recarga
 """
 import base64
+import hashlib
 import json
 import os
 import re
@@ -36,7 +37,8 @@ def identificador(nombre):
 
 
 def direccion(ruta):
-    return quote(ruta.relative_to(RAIZ).as_posix())
+    # ?v= cambia con el contenido: al sustituir un archivo, el navegador no reutiliza el que tenía guardado
+    return quote(ruta.relative_to(RAIZ).as_posix()) + '?v=' + hashlib.sha256(ruta.read_bytes()).hexdigest()[:8]
 
 
 def etiqueta(mp3):

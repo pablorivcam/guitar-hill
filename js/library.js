@@ -35,7 +35,7 @@ async function get(url, opts) {
 }
 
 // Algunos alojamientos no sirven archivos .mid: se admite una copia en base64 junto al original (notas.mid.json).
-const getMidi = url => get(url).catch(async () => Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(await get(url + '.json')))[0]), c => c.charCodeAt(0)).buffer);
+const getMidi = url => get(url).catch(async () => Uint8Array.from(atob(JSON.parse(new TextDecoder().decode(await get(url.replace(/(?=\?|$)/, '.json'))))[0]), c => c.charCodeAt(0)).buffer);
 
 // Al arrancar solo se cargan el MIDI y la portada: el MP3 y las demás imágenes esperan a que se elija el tema.
 async function prepare(song) {

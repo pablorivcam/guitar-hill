@@ -6,11 +6,11 @@
     "artista": "Cividade Hill",
     "bpm": 140,
     "offset": 0.037,
-    "audio": "songs/fillo-da-mina-nai/audio.mp3",
-    "midi": "songs/fillo-da-mina-nai/notas.mid",
+    "audio": "songs/fillo-da-mina-nai/audio.mp3?v=c56b560a",
+    "midi": "songs/fillo-da-mina-nai/notas.mid?v=cd311692",
     "imagenes": [
-      "songs/fillo-da-mina-nai/portada.jpg",
-      "songs/fillo-da-mina-nai/P1031274.00_05_31_23.Imagen%20fija043-2.jpg"
+      "songs/fillo-da-mina-nai/portada.jpg?v=33799821",
+      "songs/fillo-da-mina-nai/P1031274.00_05_31_23.Imagen%20fija043-2.jpg?v=acd351ab"
     ]
   },
   {
@@ -20,10 +20,10 @@
     "artista": "Cividade Hill",
     "bpm": 132,
     "offset": 0.185,
-    "audio": "songs/corazon-roto/audio.mp3",
-    "midi": "songs/corazon-roto/notas.mid",
+    "audio": "songs/corazon-roto/audio.mp3?v=f17900ef",
+    "midi": "songs/corazon-roto/notas.mid?v=55a19c95",
     "imagenes": [
-      "songs/corazon-roto/portada.jpg"
+      "songs/corazon-roto/portada.jpg?v=36e58d2d"
     ]
   },
   {
@@ -33,12 +33,12 @@
     "artista": "Cividade Hill",
     "bpm": 100,
     "offset": 0.035,
-    "audio": "songs/os-meus-amigos/audio.mp3",
-    "midi": "songs/os-meus-amigos/notas.mid",
+    "audio": "songs/os-meus-amigos/audio.mp3?v=828fc166",
+    "midi": "songs/os-meus-amigos/notas.mid?v=e8df22f3",
     "imagenes": [
-      "songs/os-meus-amigos/portada.png",
-      "songs/os-meus-amigos/1.jpg",
-      "songs/os-meus-amigos/2.jpg"
+      "songs/os-meus-amigos/portada.png?v=9228b52f",
+      "songs/os-meus-amigos/1.jpg?v=73fe1354",
+      "songs/os-meus-amigos/2.jpg?v=e8871f66"
     ]
   },
   {
@@ -48,12 +48,12 @@
     "artista": "Cividade Hill",
     "bpm": 160,
     "offset": 0.055,
-    "audio": "songs/goodbye/audio.mp3",
-    "midi": "songs/goodbye/notas.mid",
+    "audio": "songs/goodbye/audio.mp3?v=62b912cb",
+    "midi": "songs/goodbye/notas.mid?v=55da5382",
     "imagenes": [
-      "songs/goodbye/portada.jpg",
-      "songs/goodbye/1.webp",
-      "songs/goodbye/2.webp"
+      "songs/goodbye/portada.jpg?v=fd1fda65",
+      "songs/goodbye/1.webp?v=7482f9c0",
+      "songs/goodbye/2.webp?v=ceed08f3"
     ]
   },
   {
@@ -63,10 +63,10 @@
     "artista": "Cividade Hill",
     "bpm": 160,
     "offset": 0.055,
-    "audio": "songs/revive-the-flame/audio.mp3",
-    "midi": "songs/revive-the-flame/notas.mid",
+    "audio": "songs/revive-the-flame/audio.mp3?v=b885c2e2",
+    "midi": "songs/revive-the-flame/notas.mid?v=31ad574f",
     "imagenes": [
-      "songs/revive-the-flame/portada.jpg"
+      "songs/revive-the-flame/portada.jpg?v=fd1fda65"
     ]
   },
   {
@@ -77,12 +77,12 @@
     "bpm": 152,
     "offset": 0.055,
     "final": 215,
-    "audio": "songs/the-abyss/audio.mp3",
-    "midi": "songs/the-abyss/notas.mid",
+    "audio": "songs/the-abyss/audio.mp3?v=0d98b880",
+    "midi": "songs/the-abyss/notas.mid?v=f17a1b5b",
     "imagenes": [
-      "songs/the-abyss/portada.jpg",
-      "songs/the-abyss/1.webp",
-      "songs/the-abyss/2.webp"
+      "songs/the-abyss/portada.jpg?v=fd1fda65",
+      "songs/the-abyss/1.webp?v=5a28a55b",
+      "songs/the-abyss/2.webp?v=7593373c"
     ]
   },
   {
@@ -92,10 +92,10 @@
     "artista": "Cividade Hill",
     "bpm": 140,
     "offset": 0.055,
-    "audio": "songs/isolation/audio.mp3",
-    "midi": "songs/isolation/notas.mid",
+    "audio": "songs/isolation/audio.mp3?v=27cbb9c7",
+    "midi": "songs/isolation/notas.mid?v=20905cab",
     "imagenes": [
-      "songs/isolation/portada.jpg"
+      "songs/isolation/portada.jpg?v=fd1fda65"
     ]
   },
   {
@@ -104,13 +104,13 @@
     "titulo": "Dead Faith",
     "artista": "Cividade Hill",
     "bpm": 190,
-    "offset": 10.16,
-    "audio": "songs/dead-faith/audio.mp3",
-    "midi": "songs/dead-faith/notas.mid",
+    "offset": 5.66,
+    "audio": "songs/dead-faith/audio.mp3?v=6deb357a",
+    "midi": "songs/dead-faith/notas.mid?v=bb35ff4a",
     "imagenes": [
-      "songs/dead-faith/portada.jpg",
-      "songs/dead-faith/1.webp",
-      "songs/dead-faith/2.webp"
+      "songs/dead-faith/portada.jpg?v=fd1fda65",
+      "songs/dead-faith/1.webp?v=15947f60",
+      "songs/dead-faith/2.webp?v=454531aa"
     ]
   }
 ]
