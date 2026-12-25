@@ -59,11 +59,16 @@ export function parseMidi(buffer) {
 
 // Muchos editores redondean el tempo; `bpm` lo corrige y `offset` alinea el primer pulso con el audio.
 export function makeClock(midi, bpm, offset = 0) {
-  const k = bpm ? (60e6 / bpm) / midi.tempos[0].us : 1;
+  // El bpm indicado corrige el tempo inicial. Los demás cambios de tempo se conservan, redondeados si el MIDI los
+  // guardó con imprecisión (190,48 por 190).
+  const us0 = midi.tempos[0].us, fix = us => {
+    if (!bpm) return us; if (us === us0) return 60e6 / bpm;
+    const v = 60e6 / us, r = Math.round(v); return Math.abs(v - r) / v < .004 ? 60e6 / r : us;
+  };
   const segs = []; let sec = offset;
   midi.tempos.forEach((t, i) => {
     if (i) { const s = segs[i - 1]; sec = s.sec + (t.tick - s.tick) * s.spt; }
-    segs.push({ tick: t.tick, sec, spt: t.us * k / 1e6 / midi.tpq });
+    segs.push({ tick: t.tick, sec, spt: fix(t.us) / 1e6 / midi.tpq });
   });
   return tick => {
     let i = segs.length - 1; while (i > 0 && segs[i].tick > tick) i--;

@@ -97,5 +97,20 @@
     "imagenes": [
       "songs/isolation/portada.jpg"
     ]
+  },
+  {
+    "id": "dead-faith",
+    "carpeta": "dead-faith",
+    "titulo": "Dead Faith",
+    "artista": "Cividade Hill",
+    "bpm": 190,
+    "offset": 10.16,
+    "audio": "songs/dead-faith/audio.mp3",
+    "midi": "songs/dead-faith/notas.mid",
+    "imagenes": [
+      "songs/dead-faith/portada.jpg",
+      "songs/dead-faith/1.webp",
+      "songs/dead-faith/2.webp"
+    ]
   }
 ]
