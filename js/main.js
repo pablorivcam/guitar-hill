@@ -94,10 +94,17 @@ function renderSongs() {
     return h('button', { className: 'song', onclick: () => song === s && shown === s ? play() : select(s), 'aria-current': String(s === song) }, thumb(s), h('span', {}, h('b', {}, s.titulo), h('small', {}, s.artista)), h('em', {}, b ? num(b.r.score) : ''));
   }));
 }
+// Avisa de los temas que quedan por debajo de lo que se ve en la lista.
+function moreSongs() {
+  const L = $('#songList'), end = L.getBoundingClientRect().bottom, n = $$('.song').filter(e => e.getBoundingClientRect().bottom > end + 12).length;
+  const b = $('#more'); b.hidden = !n; b.textContent = n === 1 ? '↓ 1 canción más' : `↓ ${n} canciones más`; L.classList.toggle('sigue', n > 0);
+}
+$('#songList').addEventListener('scroll', moreSongs, { passive: true }); addEventListener('resize', moreSongs);
+$('#more').onclick = () => { const L = $('#songList'); L.scrollBy({ top: L.clientHeight * .8, behavior: stage.calm ? 'auto' : 'smooth' }); };
 function select(s) {
   if (!s) { $('#detail').replaceChildren(h('p', {}, 'Todavía no hay canciones en el repertorio.')); return; }
   song = s; $$('.song').forEach((e, i) => e.setAttribute('aria-current', String(songs[i] === s)));
-  $('.song[aria-current=true]')?.scrollIntoView({ block: 'nearest' });
+  $('.song[aria-current=true]')?.scrollIntoView({ block: 'nearest' }); moreSongs();
   renderDetail();
   if (shown !== s) { stage.setImages(visuals(s)); shown = s; }
   if (cfg.bg !== 'logo') { const first = !s.rest; moreImages(s).then(ok => { if (ok && first && shown === s && mode === 'menu') stage.setImages(visuals(s)); }); }
@@ -228,7 +235,7 @@ function back() {
 }
 // Navegación espacial entre los botones visibles.
 function nav(dir) {
-  const s = $('.screen.on'); if (!s) return; const all = [...s.querySelectorAll('button,input,select')].filter(e => e.offsetParent && !e.disabled), cur = document.activeElement;
+  const s = $('.screen.on'); if (!s) return; const all = [...s.querySelectorAll('button,input,select')].filter(e => e.offsetParent && !e.disabled && e.id !== 'more'), cur = document.activeElement;
   if (!all.includes(cur)) return all[0]?.focus();
   const a = cur.getBoundingClientRect(), v = dir === 'Up' || dir === 'Down', sg = dir === 'Down' || dir === 'Right' ? 1 : -1; let best = null, bd = 1e9;
   for (const e of all) { if (e === cur) continue; const b = e.getBoundingClientRect(), dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2, m = (v ? dy : dx) * sg, off = v ? Math.max(0, b.left - a.right, a.left - b.right) : Math.abs(dy); if (m < 6) continue; const d = m + off * 2.5; if (d < bd) { bd = d; best = e; } }

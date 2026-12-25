@@ -29,8 +29,8 @@ function analyse(song) {
   if (song.final > song.end) song.end = song.final;
 }
 
-async function get(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(`No se pudo cargar ${url} (${r.status})`);
+async function get(url, opts) {
+  const r = await fetch(url, opts); if (!r.ok) throw new Error(`No se pudo cargar ${url} (${r.status})`);
   return r.arrayBuffer();
 }
 
@@ -86,7 +86,7 @@ export async function decode(song) {
 }
 
 export async function loadLibrary() {
-  const errors = [], list = JSON.parse(new TextDecoder().decode(await get('songs/songs.json')));
+  const errors = [], list = JSON.parse(new TextDecoder().decode(await get('songs/songs.json', { cache: 'no-cache' })));
   const all = await Promise.allSettled(list.map(s => prepare({ ...s, synced: s.bpm !== undefined || s.offset !== undefined })));
   all.forEach((r, i) => { if (r.value) songs.push(r.value); else { console.error(r.reason); errors.push(list[i].titulo || list[i].carpeta); } });
   return errors;
