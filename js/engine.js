@@ -12,7 +12,7 @@ export class Engine {
     this.active = []; this.failed = false; this.done = false;
     const beat = 60 / song.bpm; this.beat = beat;
     this.base = this.notes.reduce((s, n) => s + 50 * n.lanes.length + 25 * n.beats * n.lanes.length, 0);
-    this.endAt = this.notes[this.notes.length - 1].end + 2.2;
+    this.endAt = this.notes[this.notes.length - 1].end + 2.2; if (song.final > this.endAt) this.endAt = song.final; // coda sin notas
   }
   get mult() { return Math.min(4, 1 + Math.floor(this.streak / 10)); }
   get total() { return this.mult * (this.spOn ? 2 : 1); }
@@ -89,7 +89,10 @@ export class Engine {
     this.rock = Math.max(0, this.rock - v);
     if (this.rock <= 0 && !this.opts.noFail && !this.failed) { this.failed = this.done = true; this.on.fail?.(); }
   }
-  over() { for (const s of [...this.active]) this.release(s, this.time); const n = this.window(this.time).next().value; if (n?.sp >= 0) this.phrases[n.sp].failed = true; this.punish(.018); }
+  over() {
+    if (this.head >= this.notes.length && !this.active.length) return; // tras la última nota ya no se penaliza
+    for (const s of [...this.active]) this.release(s, this.time); const n = this.window(this.time).next().value; if (n?.sp >= 0) this.phrases[n.sp].failed = true; this.punish(.018);
+  }
   miss(n) { n.state = 2; if (n.sp >= 0) this.phrases[n.sp].failed = true; this.punish(.028); }
 
   power() { if (this.sp >= .5 && !this.spOn && !this.done) { this.spOn = true; this.on.power?.(true); } }

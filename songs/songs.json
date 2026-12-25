@@ -76,6 +76,7 @@
     "artista": "Cividade Hill",
     "bpm": 152,
     "offset": 0.055,
+    "final": 215,
     "audio": "songs/the-abyss/audio.mp3",
     "midi": "songs/the-abyss/notas.mid",
     "imagenes": [

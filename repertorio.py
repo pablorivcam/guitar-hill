@@ -22,7 +22,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent
 CANCIONES = RAIZ / 'songs'
 IMAGENES = {'.jpg', '.jpeg', '.png', '.webp'}
-CAMPOS = {'titulo': str, 'artista': str, 'bpm': (int, float), 'offset': (int, float), 'orden': (int, float), 'fecha': str}
+CAMPOS = {'titulo': str, 'artista': str, 'bpm': (int, float), 'offset': (int, float), 'final': (int, float), 'orden': (int, float), 'fecha': str}
 
 
 def natural(ruta):

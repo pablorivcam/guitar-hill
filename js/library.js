@@ -26,6 +26,7 @@ function analyse(song) {
   if (!(song.track >= 0 && m.tracks[song.track]?.notes.length)) song.track = pickTrack(m);
   if (!song.bpm) song.bpm = Math.round(midiBpm(m) * 1000) / 1000;
   Object.assign(song, buildCharts(m, song.track, makeClock(m, song.bpm, song.offset || 0)));
+  if (song.final > song.end) song.end = song.final;
 }
 
 async function get(url) {
